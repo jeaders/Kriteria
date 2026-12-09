@@ -35,7 +35,6 @@ Dossier comparativi generati da dati pubblici reali (Wikidata, Wikipedia, Open F
 - [Qualità del codice](#qualità-del-codice)
 - [Fonti dati](#fonti-dati)
 - [Note e limiti](#note-e-limiti)
-- [Roadmap](#roadmap)
 - [Licenza](#licenza)
 
 ## Cos'è Kriteria
@@ -147,7 +146,7 @@ createdb app_db          # opzione B: PostgreSQL locale già installato
 
 # 3. Configurazione
 cp .env.example .env
-# modifica DATABASE_URL se necessario (5432 per Docker, 5433 per il cluster locale)
+# modifica DATABASE_URL se necessario
 
 # 4. Schema
 npm run db:migrate       # database nuovo: applica le migrazioni versionate
@@ -266,15 +265,6 @@ Le immagini provengono da Wikimedia Commons / Open Food Facts e vengono mostrate
 - I provider AI gratuiti hanno rate limit e possono rallentare nelle ore di punta: il fallback deterministico garantisce comunque una risposta.
 - La lingua dell'interfaccia e delle analisi è l'italiano.
 - Le cache delle entità scadono dopo 24 ore.
-
-## Roadmap
-
-Il piano completo per migliorare l'app è in **[ROADMAP.md](ROADMAP.md)**. In sintesi, le prossime tappe:
-
-1. **Fondamenta** – CI, test e migrations versionate sono attivi; restano e2e, logging e rate limiting.
-2. **Catalogo prodotti** – ingestione da Wikidata attiva (10 categorie elettronica); restano ricerca ibrida, pagina prodotto e altre fonti.
-3. **Vera AI di scelta** – wizard "Scegli per me", RAG su pgvector, function calling, prezzi, feedback e valutazione della fedeltà.
-4. **Prodotto** – mobile-first, dark mode, PWA, account, condivisione, SEO.
 
 ## Licenza
 
