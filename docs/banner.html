@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kriteria banner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #F8F7F4;
+    color: #0E1116;
+    overflow: hidden;
+  }
+  .banner {
+    position: relative;
+    height: 100vh;
+    width: 100%;
+    padding: 5.5vh 5vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(14,17,22,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(14,17,22,0.045) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black 20%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, black 20%, transparent 75%);
+  }
+  .blob { position: absolute; border-radius: 999px; filter: blur(70px); opacity: 0.5; pointer-events: none; }
+  .blob.b1 { width: 46vw; height: 46vw; left: -12vw; top: -18vw; background: radial-gradient(circle, #3B49DF 0%, transparent 70%); opacity: .28; }
+  .blob.b2 { width: 40vw; height: 40vw; right: -8vw; top: 6vh; background: radial-gradient(circle, #0D9468 0%, transparent 70%); opacity: .22; }
+  .blob.b3 { width: 36vw; height: 36vw; left: 28vw; bottom: -20vw; background: radial-gradient(circle, #C85A17 0%, transparent 70%); opacity: .18; }
+
+  .topbar { position: relative; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 2.6vw; }
+  .mark {
+    width: 11vw; height: 11vw; max-width: 64px; max-height: 64px;
+    border-radius: 22%;
+    background: #0E1116;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 5vw; letter-spacing: -0.04em;
+    box-shadow: 0 12px 30px -12px rgba(14,17,22,.5);
+  }
+  .brand-name { font-weight: 800; letter-spacing: -0.03em; font-size: 5.6vw; }
+  .badge {
+    font-size: 2.4vw; font-weight: 600; color: #4B525E;
+    border: 1px solid rgba(14,17,22,0.12);
+    background: rgba(255,255,255,.7);
+    padding: 1.4vh 2.6vw; border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .headline { position: relative; margin-top: 2vh; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 1.4vw;
+    font-size: 2.5vw; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: #78808E; margin-bottom: 2.2vh;
+  }
+  .kicker::before { content: ''; width: 5vw; height: 2px; background: #C85A17; display: inline-block; }
+  h1 { font-size: 13vw; line-height: 0.98; letter-spacing: -0.045em; font-weight: 900; }
+  h1 .accent {
+    display: block;
+    font-family: 'Fraunces', Georgia, serif;
+    font-style: italic; font-weight: 400;
+    font-size: 0.62em; letter-spacing: -0.01em;
+    background: linear-gradient(92deg, #3B49DF 0%, #0D9468 55%, #C85A17 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding-right: 2vw;
+  }
+  .sub {
+    margin-top: 2.6vh; max-width: 66vw;
+    font-size: 3vw; line-height: 1.45; color: #4B525E; font-weight: 500;
+  }
+
+  .cards { position: relative; display: flex; align-items: center; gap: 2.2vw; }
+  .card {
+    flex: 1;
+    border-radius: 3vw;
+    background: rgba(255,255,255,.82);
+    border: 1px solid rgba(14,17,22,.09);
+    box-shadow: 0 18px 40px -22px rgba(14,17,22,.25);
+    padding: 2.6vh 3vw;
+    display: flex; align-items: center; gap: 2.2vw;
+    backdrop-filter: blur(8px);
+  }
+  .chip {
+    width: 8.6vw; height: 8.6vw; max-width: 48px; max-height: 48px;
+    border-radius: 26%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 3.6vw; color: #fff;
+    flex-shrink: 0;
+  }
+  .card .meta { min-width: 0; }
+  .card .name { font-weight: 700; font-size: 3vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .tag { font-size: 2.2vw; color: #78808E; margin-top: .5vh; white-space: nowrap; }
+  .vs {
+    flex-shrink: 0;
+    width: 7.6vw; height: 7.6vw; max-width: 42px; max-height: 42px;
+    border-radius: 999px;
+    background: #0E1116; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4vw; font-weight: 800; letter-spacing: .04em;
+  }
+  .footerline {
+    position: relative;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 2.2vw; color: #78808E; font-weight: 500;
+    margin-top: 3vh;
+  }
+  .footerline b { color: #4B525E; font-weight: 600; }
+  .footerline .dot { color: #C85A17; }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <div class="grid-bg"></div>
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">K</div>
+        <div class="brand-name">Kriteria</div>
+      </div>
+      <div class="badge">Dossier comparativi · dati reali · AI</div>
+    </div>
+
+    <div class="headline">
+      <div class="kicker">Decision engine</div>
+      <h1>
+        Confronta
+        <span class="accent">qualsiasi cosa.</span>
+      </h1>
+      <p class="sub">Smartphone, cuffie, notebook, console, auto, città o alimenti: specifiche ufficiali da Wikidata, Wikipedia e Open Food Facts, spiegate dall'AI in un verdetto chiaro.</p>
+    </div>
+
+    <div>
+      <div class="cards">
+        <div class="card">
+          <div class="chip" style="background:#3B49DF">A</div>
+          <div class="meta"><div class="name">Sony WH-1000XM5</div><div class="tag">Cuffie · ANC</div></div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="card">
+          <div class="chip" style="background:#0D9468">B</div>
+          <div class="meta"><div class="name">AirPods Max</div><div class="tag">Cuffie · Apple</div></div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="card">
+          <div class="chip" style="background:#C85A17">C</div>
+          <div class="meta"><div class="name">Bose QC Ultra</div><div class="tag">Cuffie · ANC</div></div>
+        </div>
+      </div>
+      <div class="footerline">
+        <span><b>Next.js 16</b> · PostgreSQL · Drizzle ORM · TypeScript</span>
+        <span>kriteria.app <span class="dot">·</span> open source su GitHub</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

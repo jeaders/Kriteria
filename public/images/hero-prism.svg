@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 540" width="1600" height="540" role="img" aria-label="Prismi ottici decorativi">
+  <defs>
+    <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B49DF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#3B49DF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0D9468" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#0D9468" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gOrange" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C85A17" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#C85A17" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3B49DF" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#0D9468" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#C85A17" stop-opacity="0.32"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <!-- Light beam -->
+  <polygon points="120,300 1480,210 1480,330 120,320" fill="url(#beam)" opacity="0.5" filter="url(#soft)"/>
+
+  <!-- Prism 1 (left, blue) -->
+  <g filter="url(#soft)" opacity="0.9">
+    <polygon points="380,120 560,400 200,400" fill="url(#gBlue)"/>
+    <polygon points="380,120 560,400 200,400" fill="none" stroke="#3B49DF" stroke-opacity="0.35" stroke-width="2"/>
+  </g>
+
+  <!-- Prism 2 (center, green) -->
+  <g filter="url(#soft)" opacity="0.9">
+    <polygon points="800,90 1000,400 600,400" fill="url(#gGreen)"/>
+    <polygon points="800,90 1000,400 600,400" fill="none" stroke="#0D9468" stroke-opacity="0.32" stroke-width="2"/>
+  </g>
+
+  <!-- Prism 3 (right, orange) -->
+  <g filter="url(#soft)" opacity="0.9">
+    <polygon points="1220,140 1400,400 1040,400" fill="url(#gOrange)"/>
+    <polygon points="1220,140 1400,400 1040,400" fill="none" stroke="#C85A17" stroke-opacity="0.3" stroke-width="2"/>
+  </g>
+
+  <!-- Fine refracted rays -->
+  <g stroke-width="1.4" fill="none" opacity="0.5">
+    <path d="M560 330 L1480 250" stroke="#3B49DF" stroke-opacity="0.35"/>
+    <path d="M560 340 L1480 290" stroke="#0D9468" stroke-opacity="0.3"/>
+    <path d="M560 350 L1480 330" stroke="#C85A17" stroke-opacity="0.3"/>
+  </g>
+</svg>

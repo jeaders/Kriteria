@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
+
+  --color-canvas: #F8F7F4;
+  --color-surface: #FFFFFF;
+  --color-recessed: #F0EEE9;
+  --color-ink: #0E1116;
+  --color-ink-secondary: #4B525E;
+  --color-ink-muted: #78808E;
+
+  --color-slot-a: #3B49DF;
+  --color-slot-b: #0D9468;
+  --color-slot-c: #C85A17;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #F8F7F4;
+  color: #0E1116;
+}
+
+body {
+  background-color: #F8F7F4;
+  color: #0E1116;
+  overflow-x: hidden;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural dot grid for the alabaster studio canvas */
+.bg-archival-grid {
+  background-image: radial-gradient(rgba(14, 17, 22, 0.085) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Precision hairline surface */
+.kriteria-surface {
+  background: #FFFFFF;
+  border: 1px solid rgba(14, 17, 22, 0.08);
+  box-shadow:
+    0 1px 2px rgba(14, 17, 22, 0.03),
+    0 12px 32px -16px rgba(14, 17, 22, 0.09);
+}
+
+.kriteria-surface-elevated {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(14, 17, 22, 0.09);
+  box-shadow:
+    0 2px 6px rgba(14, 17, 22, 0.04),
+    0 22px 50px -22px rgba(14, 17, 22, 0.14);
+}
+
+/* Subtle optical tri-color border glow for the AI Verdict dossier */
+@keyframes prismShift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.verdict-prism-frame {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: 1.5px;
+  background: linear-gradient(
+    125deg,
+    rgba(59, 73, 223, 0.36),
+    rgba(13, 148, 104, 0.34),
+    rgba(200, 90, 23, 0.34),
+    rgba(59, 73, 223, 0.36)
+  );
+  background-size: 260% 260%;
+  animation: prismShift 10s ease-in-out infinite;
+  box-shadow:
+    0 20px 55px -28px rgba(59, 73, 223, 0.22),
+    0 8px 24px -12px rgba(14, 17, 22, 0.08);
+}
+
+/* Subtle shimmer for loading placeholders */
+@keyframes softShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #F0EEE9 25%,
+    #F8F7F4 50%,
+    #F0EEE9 75%
+  );
+  background-size: 200% 100%;
+  animation: softShimmer 1.6s ease-in-out infinite;
+}
+
+/* Custom tactile precision range slider */
+input[type="range"].kriteria-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #E8E5DE;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].kriteria-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #0E1116;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(14, 17, 22, 0.28);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+}
+
+input[type="range"].kriteria-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+  background: #3B49DF;
+}
+
+input[type="range"].kriteria-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #0E1116;
+  border: 2.5px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(14, 17, 22, 0.28);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+}
+
+/* Thin subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(14, 17, 22, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(14, 17, 22, 0.28);
+}
+
+/* Print optimization for dossier export */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+  .kriteria-surface,
+  .verdict-prism-frame {
+    box-shadow: none !important;
+    animation: none !important;
+    break-inside: avoid;
+  }
+}
