@@ -120,22 +120,10 @@ export function formatItalianDateTime(iso: string): string {
 }
 
 export function formatProviderLabel(provider: string, model?: string): string {
-  switch (provider) {
-    case "pollinations":
-      return `AI Gratuita · Pollinations (${model || "openai-fast"})`;
-    case "groq":
-      return `AI · Groq (${model || "llama-3.3-70b"})`;
-    case "gemini":
-      return `AI · Google Gemini (${model || "gemini-2.0-flash"})`;
-    case "openrouter":
-      return `AI · OpenRouter (${model || "free"})`;
-    case "openai":
-      return `AI · OpenAI (${model || "gpt-4o-mini"})`;
-    case "llm7":
-      return `AI Gratuita · LLM7 (${model || "default"})`;
-    default:
-      return "Motore Analitico Multi-Criterio (Dati Reali)";
+  if (provider === "pollinations") {
+    return `AI Gratuita · Pollinations (${model || "openai-fast"})`;
   }
+  return "Motore Analitico Multi-Criterio (Dati Reali)";
 }
 
 export function getDomainLabel(domain: string): string {

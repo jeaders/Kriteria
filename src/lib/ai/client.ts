@@ -7,7 +7,7 @@ export interface ChatMessage {
 
 export interface AICompletionResult {
   content: string;
-  provider: "groq" | "gemini" | "openrouter" | "openai" | "pollinations" | "llm7";
+  provider: "pollinations";
   model: string;
 }
 
@@ -21,80 +21,21 @@ interface ProviderConfig {
 }
 
 export function getConfiguredProviders(): ProviderConfig[] {
-  const list: ProviderConfig[] = [];
-
-  if (process.env.GROQ_API_KEY?.trim()) {
-    list.push({
-      provider: "groq",
-      url: "https://api.groq.com/openai/v1/chat/completions",
-      model: process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile",
-      apiKey: process.env.GROQ_API_KEY.trim(),
-      supportsJsonMode: true,
-    });
-  }
-
-  if (process.env.GEMINI_API_KEY?.trim()) {
-    list.push({
-      provider: "gemini",
-      url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-      model: process.env.GEMINI_MODEL?.trim() || "gemini-2.0-flash",
-      apiKey: process.env.GEMINI_API_KEY.trim(),
-      supportsJsonMode: true,
-    });
-  }
-
-  if (process.env.OPENROUTER_API_KEY?.trim()) {
-    list.push({
-      provider: "openrouter",
-      url: "https://openrouter.ai/api/v1/chat/completions",
-      model: process.env.OPENROUTER_MODEL?.trim() || "meta-llama/llama-3.3-70b-instruct:free",
-      apiKey: process.env.OPENROUTER_API_KEY.trim(),
-      extraHeaders: {
-        "HTTP-Referer": "https://kriteria.app",
-        "X-Title": "Kriteria",
-      },
-      supportsJsonMode: true,
-    });
-  }
-
-  if (process.env.OPENAI_API_KEY?.trim()) {
-    list.push({
-      provider: "openai",
-      url: "https://api.openai.com/v1/chat/completions",
-      model: process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini",
-      apiKey: process.env.OPENAI_API_KEY.trim(),
-      supportsJsonMode: true,
-    });
-  }
-
-  if (process.env.POLLINATIONS_API_KEY?.trim()) {
-    list.push({
+  // Unico provider AI esterno: Pollinations (gratuito senza chiave).
+  // Se la rete o il servizio non rispondono, il motore analitico
+  // deterministico locale garantisce comunque un'analisi completa.
+  const apiKey = process.env.POLLINATIONS_API_KEY?.trim() || undefined;
+  return [
+    {
       provider: "pollinations",
-      url: "https://gen.pollinations.ai/v1/chat/completions",
+      url: apiKey
+        ? "https://gen.pollinations.ai/v1/chat/completions"
+        : "https://text.pollinations.ai/openai",
       model: process.env.POLLINATIONS_MODEL?.trim() || "openai-fast",
-      apiKey: process.env.POLLINATIONS_API_KEY.trim(),
-      supportsJsonMode: true,
-    });
-  } else {
-    // Free keyless Pollinations AI endpoint (zero config)
-    list.push({
-      provider: "pollinations",
-      url: "https://text.pollinations.ai/openai",
-      model: "openai-fast",
-      supportsJsonMode: false,
-    });
-  }
-
-  // Secondary free keyless fallback (LLM7)
-  list.push({
-    provider: "llm7",
-    url: "https://api.llm7.io/v1/chat/completions",
-    model: "default",
-    apiKey: process.env.LLM7_API_KEY?.trim() || undefined,
-    supportsJsonMode: true,
-  });
-
-  return list;
+      apiKey,
+      supportsJsonMode: Boolean(apiKey),
+    },
+  ];
 }
 
 export async function generateAICompletion(

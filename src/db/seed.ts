@@ -152,13 +152,7 @@ const LIVE_SHOWCASES: Array<{
 async function main() {
   console.log("[Kriteria Seed] Avvio popolamento con dati reali live...");
 
-  const hasPaidOrCustomKey = Boolean(
-    process.env.GROQ_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      process.env.OPENROUTER_API_KEY ||
-      process.env.OPENAI_API_KEY ||
-      process.env.POLLINATIONS_API_KEY
-  );
+  const hasPaidOrCustomKey = Boolean(process.env.POLLINATIONS_API_KEY?.trim());
   let lastAiCallAt = 0;
 
   for (const showcase of LIVE_SHOWCASES) {

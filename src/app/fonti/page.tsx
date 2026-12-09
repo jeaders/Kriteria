@@ -30,10 +30,10 @@ const SOURCE_DOCS = [
     role: "Valori nutrizionali reali per 100g (kcal, grassi, zuccheri, proteine, fibre, sale), Nutri-Score, gruppo NOVA, ingredienti, allergeni e codici a barre EAN.",
   },
   {
-    name: "Pollinations Free AI (+ LLM opzionali)",
+    name: "Pollinations Free AI",
     icon: Sparkles,
     url: "https://pollinations.ai",
-    role: "Motore AI gratuito senza chiave obbligatoria per allineare le tabelle in italiano, spiegare i compromessi e rispondere alle domande basandosi solo sui fatti estratti.",
+    role: "Unico motore AI esterno: gratuito e senza chiave obbligatoria, allinea le tabelle in italiano, spiega i compromessi e risponde alle domande basandosi solo sui fatti estratti. Se non è raggiungibile, subentra il motore analitico deterministico locale.",
   },
 ];
 
@@ -89,27 +89,16 @@ export default function SourcesPage() {
         })}
       </div>
 
-      {/* Optional provider notice */}
+      {/* Provider notice */}
       <div className="rounded-2xl border border-[#0E1116]/[0.08] bg-[#F2F0EB]/80 p-5 text-[13px] leading-relaxed text-[#4B525E]">
-        <strong className="text-[#0E1116]">Provider AI opzionali lato server:</strong> di default
-        Kriteria funziona subito con il motore gratuito <strong>Pollinations AI</strong> (e con un
-        motore analitico multi-criterio deterministico di sicurezza in caso di indisponibilità
-        temporanea). In produzione è possibile collegare opzionalmente chiavi API gratuite o
-        personali tramite variabili d&apos;ambiente:{" "}
+        <strong className="text-[#0E1116]">Un solo provider AI, sempre disponibile:</strong>{" "}
+        Kriteria usa <strong>Pollinations AI</strong> (gratuito, senza chiave obbligatoria) come
+        unico servizio AI esterno e un <strong>motore analitico multi-criterio deterministico</strong>{" "}
+        come garanzia: se l&apos;AI non è raggiungibile, l&apos;analisi viene comunque prodotta
+        localmente sui dati reali estratti. È possibile opzionalmente aumentare i limiti con una
+        chiave Pollinations:{" "}
         <code className="font-mono text-[12px] bg-white px-1.5 py-0.5 rounded border border-[#0E1116]/10">
-          GROQ_API_KEY
-        </code>
-        ,{" "}
-        <code className="font-mono text-[12px] bg-white px-1.5 py-0.5 rounded border border-[#0E1116]/10">
-          GEMINI_API_KEY
-        </code>
-        ,{" "}
-        <code className="font-mono text-[12px] bg-white px-1.5 py-0.5 rounded border border-[#0E1116]/10">
-          OPENROUTER_API_KEY
-        </code>{" "}
-        o{" "}
-        <code className="font-mono text-[12px] bg-white px-1.5 py-0.5 rounded border border-[#0E1116]/10">
-          OPENAI_API_KEY
+          POLLINATIONS_API_KEY
         </code>
         .
       </div>
