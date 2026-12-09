@@ -22,6 +22,9 @@ next-env.d.ts
 # Tooling
 .freebuff/
 
+# Private/local-only files (secrets, local DB cluster, tool state)
+_private/
+
 # Logs
 *.log
 npm-debug.log*

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.jpeg" alt="Kriteria – Confronta qualsiasi cosa. Scegli con certezza." width="100%" />
+<img src="docs/banner.jpeg" alt="Kriteria – Confronta qualsiasi cosa. Scegli con certezza." width="560" />
 
 # Kriteria
 
@@ -35,6 +35,7 @@ Dossier comparativi generati da dati pubblici reali (Wikidata, Wikipedia, Open F
 - [Qualità del codice](#qualità-del-codice)
 - [Fonti dati](#fonti-dati)
 - [Note e limiti](#note-e-limiti)
+- [Roadmap](#roadmap)
 - [Licenza](#licenza)
 
 ## Cos'è Kriteria
@@ -265,6 +266,15 @@ Le immagini provengono da Wikimedia Commons / Open Food Facts e vengono mostrate
 - I provider AI gratuiti hanno rate limit e possono rallentare nelle ore di punta: il fallback deterministico garantisce comunque una risposta.
 - La lingua dell'interfaccia e delle analisi è l'italiano.
 - Le cache delle entità scadono dopo 24 ore.
+
+## Roadmap
+
+Il piano completo per migliorare l'app è in **[ROADMAP.md](ROADMAP.md)**. In sintesi, le prossime tappe:
+
+1. **Fondamenta** – CI, test, migrations versionate.
+2. **Catalogo prodotti** – ingestione da Wikidata/Open Food Facts nel database, ricerca ibrida, pagine prodotto.
+3. **Vera AI di scelta** – wizard "Scegli per me", RAG su pgvector, function calling, prezzi, feedback e valutazione della fedeltà.
+4. **Prodotto** – mobile-first, dark mode, PWA, account, condivisione, SEO.
 
 ## Licenza
 
