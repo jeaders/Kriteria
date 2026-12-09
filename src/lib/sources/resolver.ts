@@ -9,6 +9,7 @@ import type {
   SearchCandidate,
 } from "@/lib/types";
 import { eq } from "drizzle-orm";
+import { searchCatalogProducts } from "@/lib/catalog";
 import { fetchOpenFoodFactsProduct, searchOpenFoodFacts } from "./openfoodfacts";
 import { fetchWikidataEntityDetails, searchWikidata } from "./wikidata";
 import { fetchWikipediaArticle, searchWikipedia } from "./wikipedia";
@@ -174,6 +175,18 @@ export async function searchAllSources(
   if (/^\d{8,14}$/.test(q)) {
     const off = await searchOpenFoodFacts(q, 3);
     combined = mergeAndRankCandidates(q, [off, combined], 8);
+  }
+
+  // Catalog hits first: they are instant and already ranked by relevance/popularity.
+  const catalog = await searchCatalogProducts(q, 4).catch(() => []);
+  if (catalog.length > 0) {
+    const seen = new Set(
+      catalog.flatMap((c) => [c.sourceKey, c.wikidataId].filter((v): v is string => Boolean(v)))
+    );
+    const live = combined.filter(
+      (c) => !seen.has(c.sourceKey) && !(c.wikidataId && seen.has(c.wikidataId))
+    );
+    combined = [...catalog, ...live].slice(0, 8);
   }
 
   return combined;

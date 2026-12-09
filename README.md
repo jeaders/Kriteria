@@ -76,6 +76,7 @@ Nessun dato è inventato: le specifiche vengono estratte in tempo reale da fonti
 ## Funzionalità
 
 - **Confronto universale** – qualsiasi entità riconoscibile da Wikidata/Wikipedia, più i prodotti alimentari da Open Food Facts (anche via codice a barre).
+- **Catalogo prodotti locale** – migliaia di prodotti elettronica reali (smartphone, notebook, tablet, cuffie, console, TV, smartwatch, fotocamere, altoparlanti, monitor) importati da Wikidata nel database e cercabili istantaneamente.
 - **Ricerca con autocomplete** – suggerimenti live con immagine, categoria e identificativo (QID Wikidata / barcode OFF).
 - **Dati 100% reali** – attributi estratti da più fonti, deduplicati e uniti in una matrice allineata per etichetta canonica.
 - **Verdetto AI anti-allucinazione** – il modello riceve solo i fatti estratti e ha l'obbligo esplicito di non inventare prezzi, benchmark o numeri.
@@ -113,20 +114,11 @@ Ogni oggetto viene messo in cache nel database (24 ore) per evitare richieste ri
 
 ## L'AI che ti aiuta a scegliere
 
-Kriteria non usa un singolo modello: prova in cascata i provider configurati e usa il primo che risponde.
+Kriteria usa **un solo servizio AI esterno: Pollinations** (endpoint compatibile OpenAI, gratuito e senza chiave obbligatoria; con `POLLINATIONS_API_KEY` si ottengono limiti più alti).
 
-| Ordine | Provider | Modello di default | Richiede chiave |
-| --- | --- | --- | --- |
-| 1 | Groq | `llama-3.3-70b-versatile` | `GROQ_API_KEY` |
-| 2 | Google Gemini | `gemini-2.0-flash` | `GEMINI_API_KEY` |
-| 3 | OpenRouter | `meta-llama/llama-3.3-70b-instruct:free` | `OPENROUTER_API_KEY` |
-| 4 | OpenAI | `gpt-4o-mini` | `OPENAI_API_KEY` |
-| 5 | Pollinations | `openai-fast` | keyless (gratis) |
-| 6 | LLM7 | `default` | keyless (gratis) |
+Nessun servizio gratuito può garantire disponibilità illimitata, quindi la disponibilità è garantita dall'architettura: se l'AI non risponde, entra in gioco il **motore analitico multi-criterio deterministico** (`analytical-engine/multi-criteria-v1`), che produce comunque verdetto, punteggi, pro/contro e matrice dai fatti reali estratti. Le risposte JSON troncate vengono riparate da un parser dedicato (`extractJsonObject`).
 
-Senza nessuna chiave l'app funziona comunque grazie ai provider gratuiti keyless (con limiti di rate). Le risposte JSON troncate vengono riparate da un parser dedicato (`extractJsonObject`) e, in caso estremo, entra in gioco il motore deterministico.
-
-La AI viene usata in tre punti: **analisi iniziale**, **ricalcolo del verdetto** con nuovi pesi e **chat** sul confronto.
+La AI viene usata in tre punti: **analisi iniziale**, **ricalcolo del verdetto** con nuovi pesi e **chat** sul confronto; in tutti e tre il fallback deterministico è attivo.
 
 ## Stack tecnologico
 
@@ -139,7 +131,7 @@ La AI viene usata in tre punti: **analisi iniziale**, **ricalcolo del verdetto**
 | ORM | Drizzle ORM + drizzle-kit (`db:push`) |
 | Validazione | Zod |
 | Scraping/parsing | cheerio su endpoint pubblici ufficiali |
-| AI | Cascata multi-provider compatibile OpenAI |
+| AI | Pollinations (API compatibile OpenAI) + motore deterministico locale |
 
 ## Avvio locale
 
@@ -149,15 +141,17 @@ La AI viene usata in tre punti: **analisi iniziale**, **ricalcolo del verdetto**
 # 1. Dipendenze
 npm install
 
-# 2. Database
-createdb app_db          # oppure: psql -c "CREATE DATABASE app_db;"
+# 2. Database (scegli una delle due opzioni)
+docker compose up -d     # opzione A: PostgreSQL 16 in Docker (porta 5432)
+createdb app_db          # opzione B: PostgreSQL locale già installato
 
 # 3. Configurazione
 cp .env.example .env
-# modifica DATABASE_URL se necessario
+# modifica DATABASE_URL se necessario (5432 per Docker, 5433 per il cluster locale)
 
 # 4. Schema
-npm run db:push
+npm run db:migrate       # database nuovo: applica le migrazioni versionate
+# npm run db:push       # alternativa: sincronizza direttamente lo schema
 
 # 5. Avvio
 npm run dev
@@ -177,13 +171,8 @@ npm run db:seed
 | Variabile | Obbligatoria | Descrizione |
 | --- | --- | --- |
 | `DATABASE_URL` | ✅ | Stringa di connessione PostgreSQL |
-| `GROQ_API_KEY` | ❌ | Abilita Groq (priorità 1) |
-| `GEMINI_API_KEY` | ❌ | Abilita Google Gemini |
-| `OPENROUTER_API_KEY` | ❌ | Abilita OpenRouter |
-| `OPENAI_API_KEY` | ❌ | Abilita OpenAI |
-| `POLLINATIONS_API_KEY` | ❌ | Pollinations con chiave (senza chiave usa l'endpoint gratuito) |
-| `LLM7_API_KEY` | ❌ | LLM7 con chiave (senza chiave usa l'endpoint gratuito) |
-| `GROQ_MODEL`, `GEMINI_MODEL`, `OPENROUTER_MODEL`, `OPENAI_MODEL`, `POLLINATIONS_MODEL` | ❌ | Override del modello per provider |
+| `POLLINATIONS_API_KEY` | ❌ | Chiave Pollinations per limiti più alti (senza chiave usa l'endpoint gratuito) |
+| `POLLINATIONS_MODEL` | ❌ | Override del modello Pollinations (default `openai-fast`) |
 
 ## Script npm
 
@@ -194,8 +183,12 @@ npm run db:seed
 | `npm start` | Avvia la build di produzione |
 | `npm run lint` | ESLint su tutto il progetto |
 | `npm run typecheck` | Controllo TypeScript (`tsc --noEmit`) |
-| `npm run db:push` | Sincronizza lo schema Drizzle su PostgreSQL |
+| `npm run db:push` | Sincronizza lo schema Drizzle su PostgreSQL (DB esistente) |
+| `npm run db:generate` | Genera una nuova migrazione SQL in `drizzle/` |
+| `npm run db:migrate` | Applica le migrazioni versionate (DB nuovo) |
 | `npm run db:seed` | Crea i dossier dimostrativi con dati live |
+| `npm run db:ingest` | Importa il catalogo prodotti da Wikidata (`--limit=`, `--category=`, `--dry-run`) |
+| `npm test` | Test unitari (node:test + tsx) |
 
 ## API HTTP
 
@@ -207,7 +200,8 @@ npm run db:seed
 | `GET` | `/api/comparisons/[id]` | Dettaglio dossier per UUID o slug |
 | `POST` | `/api/comparisons/[id]/reanalyze` | Ricalcola il verdetto con nuovi pesi/obiettivo |
 | `POST` | `/api/comparisons/[id]/chat` | Domanda di follow-up all'assistente sul confronto |
-| `GET` | `/api/search?q=&domain=` | Ricerca live nelle fonti pubbliche |
+| `GET` | `/api/search?q=&domain=` | Ricerca live nelle fonti pubbliche + catalogo locale |
+| `GET` | `/api/products?q=&category=&limit=&offset=` | Catalogo prodotti (`categories=true` per le categorie) |
 | `GET` | `/api/status` | Stato di database e motore AI |
 | `GET` | `/api/health` | Health check |
 | `GET` | `/api/image?url=` | Proxy/validazione delle immagini delle entità |
@@ -227,17 +221,22 @@ Kriteria/
 │   │   └── api/                       # route handlers (vedi tabella API)
 │   ├── components/            # builder, matrice, radar, chat, dossier, ...
 │   ├── db/
-│   │   ├── schema.ts                  # tabelle Drizzle (entities, comparisons, messages)
+│   │   ├── schema.ts                  # tabelle Drizzle (entities, comparisons, messages, products)
 │   │   ├── index.ts                   # pool PostgreSQL + client Drizzle
+│   │   ├── migrate.ts                 # applica le migrazioni versionate
+│   │   ├── ingest-products.ts         # importa il catalogo prodotti da Wikidata
 │   │   └── seed.ts                    # seed con dati live
 │   └── lib/
-│       ├── ai/                        # client multi-provider + analyzer
+│       ├── ai/                        # client AI (Pollinations) + analyzer
 │       ├── sources/                   # wikidata, wikipedia, openfoodfacts, resolver
+│       ├── catalog*.ts                # catalogo prodotti, categorie, ranking
 │       ├── comparison-service.ts      # orchestrazione e persistenza
 │       ├── types.ts                   # tipi condivisi
 │       ├── validators.ts              # schemi Zod
 │       └── utils.ts                   # scoring, slugify, formattazione
-├── drizzle.config.json
+├── drizzle/                   # migrazioni SQL versionate
+├── docker-compose.yml         # PostgreSQL 16 per lo sviluppo
+├── drizzle.config.ts
 └── package.json
 ```
 
@@ -263,6 +262,7 @@ Le immagini provengono da Wikimedia Commons / Open Food Facts e vengono mostrate
 ## Note e limiti
 
 - I dati sono enciclopedici: **i prezzi attuali di mercato non sono inclusi** (le fonti pubbliche non li forniscono in modo affidabile) e quando mancano l'app lo dichiara.
+- Il catalogo prodotti è un indice di scoperta: quando avvii un confronto, le specifiche complete vengono comunque riscaricate dalle fonti live. Puoi aggiornarlo con `npm run db:ingest`.
 - I provider AI gratuiti hanno rate limit e possono rallentare nelle ore di punta: il fallback deterministico garantisce comunque una risposta.
 - La lingua dell'interfaccia e delle analisi è l'italiano.
 - Le cache delle entità scadono dopo 24 ore.
@@ -271,11 +271,11 @@ Le immagini provengono da Wikimedia Commons / Open Food Facts e vengono mostrate
 
 Il piano completo per migliorare l'app è in **[ROADMAP.md](ROADMAP.md)**. In sintesi, le prossime tappe:
 
-1. **Fondamenta** – CI, test, migrations versionate.
-2. **Catalogo prodotti** – ingestione da Wikidata/Open Food Facts nel database, ricerca ibrida, pagine prodotto.
+1. **Fondamenta** – CI, test e migrations versionate sono attivi; restano e2e, logging e rate limiting.
+2. **Catalogo prodotti** – ingestione da Wikidata attiva (10 categorie elettronica); restano ricerca ibrida, pagina prodotto e altre fonti.
 3. **Vera AI di scelta** – wizard "Scegli per me", RAG su pgvector, function calling, prezzi, feedback e valutazione della fedeltà.
 4. **Prodotto** – mobile-first, dark mode, PWA, account, condivisione, SEO.
 
 ## Licenza
 
-Nessuna licenza è stata ancora dichiarata in questo repository: finché non ne viene aggiunta una, valgono i diritti d'autore del maintainer. Apri una issue se vuoi proporne una.
+Distribuito sotto licenza **MIT** – Copyright (c) 2026 **Alex Mirici Web Developer**. Vedi il file [LICENSE](LICENSE).

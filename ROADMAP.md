@@ -8,32 +8,33 @@
 
 ---
 
-## M1 – Fondamenta e qualità · ⚪
+## M1 – Fondamenta e qualità · 🟡
 
 *Perché:* oggi niente test né CI: ogni modifica è un rischio. Prima di costruire, blindare.
 
-- [ ] **CI GitHub Actions**: `typecheck`, `lint`, `build` e test a ogni push/PR
-- [ ] **Migrations Drizzle versionate** (`db:generate` + `db:migrate`) al posto del solo `db:push`
-- [ ] **Test unitari** su scoring, `buildAlignedMatrixRows`, `extractJsonObject`, normalizzazione attributi
+- [x] **CI GitHub Actions**: `typecheck`, `lint`, test e `build` a ogni push/PR
+- [x] **Migrations Drizzle versionate** (`db:generate` + `db:migrate`) oltre a `db:push`
+- [x] **Test unitari** su scoring, misure, slug, parsing JSON e formattazione
+- [x] **docker-compose** con PostgreSQL 16 pronto all'uso
 - [ ] **Test e2e Playwright** sui flussi: crea confronto → dossier → chat
-- [ ] **docker-compose** con PostgreSQL pronto all'uso (niente cluster locale)
 - [ ] Gestione errori uniforme + logging strutturato (pino) e request-id
 - [ ] **Header di sicurezza** (CSP) e **rate limiting** sulle API pubbliche
 - [ ] Health-check arricchito (DB, provider AI, spazio disco)
 
-## M2 – Catalogo prodotti nel database · ⚪
+## M2 – Catalogo prodotti nel database · 🟡
 
 *Perché:* è la base per una vera AI di scelta: senza un catalogo l'AI può solo confrontare ciò che l'utente scrive.
 
-- [ ] Nuova tabella `products`: nome, brand, categoria, `GTIN/barcode`, data uscita, `attributes JSONB`, `sources JSONB`, `popularity`, `image_url`
-- [ ] Tabelle di supporto: `product_aliases` (nomi alternativi), `product_categories` (tassonomia), `product_relations` (successore/predecessore)
-- [ ] **Ingestione da Wikidata SPARQL** per le categorie elettronica: smartphone, cuffie, notebook, tablet, console, TV, fotocamere, smartwatch, speaker, monitor, GPU, CPU…
+- [x] Nuova tabella `products`: nome, brand, categoria, `attributes JSONB`, `sources JSONB`, `popularity`, `image_url`, anno di uscita
+- [x] Tabella `product_categories` con conteggio prodotti per categoria
+- [ ] Tabelle di supporto: `product_aliases` (nomi alternativi) e `product_relations` (successore/predecessore)
+- [x] **Ingestione da Wikidata SPARQL** per 10 categorie elettronica: smartphone, notebook, tablet, cuffie, console, TV, smartwatch, fotocamere, altoparlanti, monitor
 - [ ] Ingestione anche da Open Food / Open Products / Open Beauty Facts per il resto del catalogo
-- [ ] Script `db:ingest` incrementale con dedup, merge attributi e log di copertura
-- [ ] **Ricerca ibrida**: `pg_trgm` (fuzzy) + full-text italiano + ranking per popolarità
-- [ ] Pagina `/prodotto/[slug]` con scheda, specifiche, confronti correlati
-- [ ] Integrazione nel builder: i risultati del catalogo locale compaiono insieme a quelli live
-- [ ] Misura della copertura: quanti prodotti, quanti con immagine, quanti con ≥10 attributi
+- [x] Script `db:ingest` incrementale con dedup, upsert e log di copertura
+- [ ] **Ricerca ibrida** completa: `pg_trgm` + full-text italiano (oggi: ILIKE + ranking in memoria)
+- [ ] Pagina `/prodotto/[slug]` con scheda, specifiche e confronti correlati
+- [x] Integrazione nel builder: i risultati del catalogo locale compaiono prima di quelli live
+- [x] Misura della copertura: conteggio per categoria e popolarità
 
 ## M3 – La vera AI che ti aiuta a scegliere · ⚪
 

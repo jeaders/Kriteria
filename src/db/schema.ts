@@ -91,3 +91,40 @@ export const comparisonMessages = pgTable(
   },
   (table) => [index("comparison_messages_comp_idx").on(table.comparisonId)]
 );
+
+export const productCategories = pgTable("product_categories", {
+  slug: text("slug").primaryKey(),
+  name: text("name").notNull(),
+  wikidataClassId: text("wikidata_class_id"),
+  domain: text("domain").notNull().default("tech"),
+  description: text("description").notNull().default(""),
+  productCount: integer("product_count").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sourceKey: text("source_key").notNull().unique(),
+    wikidataId: text("wikidata_id"),
+    name: text("name").notNull(),
+    brand: text("brand"),
+    categorySlug: text("category_slug")
+      .notNull()
+      .references(() => productCategories.slug),
+    description: text("description").notNull().default(""),
+    imageUrl: text("image_url"),
+    releaseYear: integer("release_year"),
+    attributes: jsonb("attributes").$type<RawAttribute[]>().notNull().default([]),
+    sources: jsonb("sources").$type<EntitySource[]>().notNull().default([]),
+    popularity: integer("popularity").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("products_category_idx").on(table.categorySlug),
+    index("products_brand_idx").on(table.brand),
+    index("products_name_idx").on(table.name),
+  ]
+);
