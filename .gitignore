@@ -19,9 +19,6 @@ AGENTS.md
 tsconfig.tsbuildinfo
 next-env.d.ts
 
-# Tooling
-.freebuff/
-
 # Private/local-only files (secrets, local DB cluster, tool state)
 _private/
 
