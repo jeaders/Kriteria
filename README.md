@@ -14,6 +14,7 @@ Dossier comparativi generati da dati pubblici reali (Wikidata, Wikipedia, Open F
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
 [![Drizzle ORM](https://img.shields.io/badge/Drizzle_ORM-0.45-C5F74F?logo=drizzle&logoColor=black)](https://orm.drizzle.team)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![CI](https://github.com/jeaders/Kriteria/actions/workflows/ci.yml/badge.svg)](https://github.com/jeaders/Kriteria/actions/workflows/ci.yml)
 
 </div>
 
@@ -70,6 +71,12 @@ Nessun dato è inventato: le specifiche vengono estratte in tempo reale da fonti
       <p align="center"><sub><b>Fonti</b> – trasparenza su database pubblici e motore AI</sub></p>
     </td>
   </tr>
+  <tr>
+    <td colspan="2">
+      <img src="docs/screenshots/matrice.jpeg" alt="Matrice delle specifiche con badge Top" />
+      <p align="center"><sub><b>Matrice</b> – specifiche allineate con fonte per ogni dato e badge Top solo sui numeri comparabili</sub></p>
+    </td>
+  </tr>
 </table>
 
 ## Funzionalità
@@ -78,6 +85,7 @@ Nessun dato è inventato: le specifiche vengono estratte in tempo reale da fonti
 - **Catalogo prodotti locale** – migliaia di prodotti elettronica reali (smartphone, notebook, tablet, cuffie, console, TV, smartwatch, fotocamere, altoparlanti, monitor) importati da Wikidata nel database e cercabili istantaneamente.
 - **Ricerca con autocomplete** – suggerimenti live con immagine, categoria e identificativo (QID Wikidata / barcode OFF).
 - **Dati 100% reali** – attributi estratti da più fonti, deduplicati e uniti in una matrice allineata per etichetta canonica.
+- **Matrice senza AI** – le righe sono costruite dal codice dai dati reali. Il badge "Top" compare solo se l'etichetta ha una direzione nota, tutti gli oggetti hanno un valore con un solo numero nella stessa unità di misura (o senza unità), senza parità.
 - **Verdetto AI anti-allucinazione** – il modello riceve solo i fatti estratti e ha l'obbligo esplicito di non inventare prezzi, benchmark o numeri.
 - **Pesi personalizzabili** – l'utente può cambiare l'importanza dei criteri e ricalcolare la spiegazione del verdetto.
 - **Chat sul confronto** – domande libere ("quale sceglieresti per viaggiare?") con contesto della matrice e del verdetto.
@@ -119,6 +127,7 @@ Nessun servizio gratuito può garantire disponibilità illimitata, quindi la dis
 
 La AI viene usata in tre punti: **analisi iniziale**, **ricalcolo del verdetto** con nuovi pesi e **chat** sul confronto; in tutti e tre il fallback deterministico è attivo.
 
+
 ## Stack tecnologico
 
 | Area | Tecnologia |
@@ -134,36 +143,41 @@ La AI viene usata in tre punti: **analisi iniziale**, **ricalcolo del verdetto**
 
 ## Avvio locale
 
-**Requisiti:** Node.js 20+ e un PostgreSQL raggiungibile (14+).
+**Requisiti:** Node.js 20.9+ (testato con Node 22) e un PostgreSQL raggiungibile (14+, testato con 16).
 
 ```bash
 # 1. Dipendenze
 npm install
 
-# 2. Database (scegli una delle due opzioni)
-docker compose up -d     # opzione A: PostgreSQL 16 in Docker (porta 5432)
-createdb app_db          # opzione B: PostgreSQL locale già installato
+# 2. Database PostgreSQL 16 con Docker (porta 5432)
+docker compose up -d
 
 # 3. Configurazione
 cp .env.example .env
-# modifica DATABASE_URL se necessario
 
-# 4. Schema
-npm run db:migrate       # database nuovo: applica le migrazioni versionate
-# npm run db:push       # alternativa: sincronizza direttamente lo schema
+# 4. Schema (su un database vuoto)
+npm run db:migrate
 
 # 5. Avvio
 npm run dev
 # → http://localhost:3000
 ```
 
-Popolare l'archivio con dossier dimostrativi (richiede rete internet):
+Se usi un PostgreSQL già installato, crea il database e aggiorna `DATABASE_URL` nel file `.env` con i tuoi dati di accesso:
+
+```bash
+createdb app_db
+```
+
+`npm run db:migrate` e `npm run db:push` sono due alternative: usa `db:migrate` su un database nuovo. `db:push` sincronizza lo schema senza creare una migrazione.
+
+Popolare l'archivio con dossier dimostrativi (richiede internet):
 
 ```bash
 npm run db:seed
 ```
 
-> Nota: il seed interroga davvero Wikidata/Wikipedia/Open Food Facts e l'AI, quindi richiede connessione e può rispettare i limiti dei provider gratuiti.
+> Il seed interroga Wikidata, Wikipedia, Open Food Facts e l'AI. Può richiedere tempo per i limiti dei servizi gratuiti.
 
 ## Variabili d'ambiente
 
@@ -182,11 +196,12 @@ npm run db:seed
 | `npm start` | Avvia la build di produzione |
 | `npm run lint` | ESLint su tutto il progetto |
 | `npm run typecheck` | Controllo TypeScript (`tsc --noEmit`) |
-| `npm run db:push` | Sincronizza lo schema Drizzle su PostgreSQL (DB esistente) |
+| `npm run db:push` | Sincronizza lo schema Drizzle su PostgreSQL |
 | `npm run db:generate` | Genera una nuova migrazione SQL in `drizzle/` |
-| `npm run db:migrate` | Applica le migrazioni versionate (DB nuovo) |
+| `npm run db:migrate` | Applica le migrazioni versionate (database nuovo) |
 | `npm run db:seed` | Crea i dossier dimostrativi con dati live |
-| `npm run db:ingest` | Importa il catalogo prodotti da Wikidata (`--limit=`, `--category=`, `--dry-run`) |
+| `npm run db:ingest -- --limit=500 --category=smartphone` | Importa il catalogo prodotti da Wikidata (opzioni: `--limit=`, `--category=`, `--reset`, `--dry-run`) |
+| `npm run db:rebuild -- --write --verbose` | Ricostruisce la matrice dei dossier salvati (senza `--write` mostra solo il report) |
 | `npm test` | Test unitari (node:test + tsx) |
 
 ## API HTTP
@@ -197,6 +212,8 @@ npm run db:seed
 | `POST` | `/api/comparisons` | Crea un confronto (2–3 item, obiettivo, dominio) |
 | `POST` | `/api/comparisons/stream` | Come sopra, ma in streaming SSE con avanzamento in tempo reale |
 | `GET` | `/api/comparisons/[id]` | Dettaglio dossier per UUID o slug |
+| `PATCH` | `/api/comparisons/[id]` | Aggiorna preferito, obiettivo o pesi e ricalcola i punteggi |
+| `DELETE` | `/api/comparisons/[id]` | Elimina un dossier |
 | `POST` | `/api/comparisons/[id]/reanalyze` | Ricalcola il verdetto con nuovi pesi/obiettivo |
 | `POST` | `/api/comparisons/[id]/chat` | Domanda di follow-up all'assistente sul confronto |
 | `GET` | `/api/search?q=&domain=` | Ricerca live nelle fonti pubbliche + catalogo locale |
@@ -224,11 +241,13 @@ Kriteria/
 │   │   ├── index.ts                   # pool PostgreSQL + client Drizzle
 │   │   ├── migrate.ts                 # applica le migrazioni versionate
 │   │   ├── ingest-products.ts         # importa il catalogo prodotti da Wikidata
+│   │   ├── rebuild-matrices.ts        # ricostruisce la matrice dei dossier salvati
 │   │   └── seed.ts                    # seed con dati live
 │   └── lib/
 │       ├── ai/                        # client AI (Pollinations) + analyzer
 │       ├── sources/                   # wikidata, wikipedia, openfoodfacts, resolver
 │       ├── catalog*.ts                # catalogo prodotti, categorie, ranking
+│       ├── __tests__/                 # test unitari (node:test)
 │       ├── comparison-service.ts      # orchestrazione e persistenza
 │       ├── types.ts                   # tipi condivisi
 │       ├── validators.ts              # schemi Zod
@@ -244,10 +263,10 @@ Kriteria/
 Il progetto è verificato con:
 
 ```bash
-npm run typecheck && npm run lint && npm run build
+npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-Tutti i controlli passano su `main`.
+La CI (`.github/workflows/ci.yml`) esegue questi controlli a ogni push su `main` e su ogni pull request, insieme alle migrazioni del database.
 
 ## Fonti dati
 
@@ -262,7 +281,7 @@ Le immagini provengono da Wikimedia Commons / Open Food Facts e vengono mostrate
 
 - I dati sono enciclopedici: **i prezzi attuali di mercato non sono inclusi** (le fonti pubbliche non li forniscono in modo affidabile) e quando mancano l'app lo dichiara.
 - Il catalogo prodotti è un indice di scoperta: quando avvii un confronto, le specifiche complete vengono comunque riscaricate dalle fonti live. Puoi aggiornarlo con `npm run db:ingest`.
-- I provider AI gratuiti hanno rate limit e possono rallentare nelle ore di punta: il fallback deterministico garantisce comunque una risposta.
+- Il servizio AI gratuito (Pollinations) ha limiti di richieste e può rallentare nelle ore di punta: il fallback deterministico garantisce comunque una risposta.
 - La lingua dell'interfaccia e delle analisi è l'italiano.
 - Le cache delle entità scadono dopo 24 ore.
 

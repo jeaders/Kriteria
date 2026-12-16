@@ -23,6 +23,7 @@ test("extractFirstNumber gestisce formati italiani e internazionali", () => {
   assert.equal(extractFirstNumber("7,4 pollici"), 7.4);
   assert.equal(extractFirstNumber("1,287,360 abitanti"), 1287360);
   assert.equal(extractFirstNumber("peso 250 g"), 250);
+  assert.equal(extractFirstNumber("4694 mm"), 4694);
   assert.equal(extractFirstNumber(""), null);
   assert.equal(extractFirstNumber("nessun numero"), null);
 });

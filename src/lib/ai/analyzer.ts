@@ -367,7 +367,7 @@ const LABEL_SYNONYMS: Array<{ canonical: string; group: string; patterns: RegExp
   { canonical: "Produttore / Marca", group: "Informazioni Generali", patterns: [/^(developer|manufacturer|produttore|sviluppatore|marchio|brand|marca)/i] },
   { canonical: "Tipologia", group: "Informazioni Generali", patterns: [/^(type|tipologia|tipo|class|classe|form factor)$/i] },
   { canonical: "Paese d'origine / Stato", group: "Informazioni Generali", patterns: [/^(stato|country|paese d'origine|origin)/i] },
-  { canonical: "Data di uscita / lancio", group: "Informazioni Generali", patterns: [/^(first released|release date|data di pubblicazione|data di uscita|data di lancio|introductory date|anno)$/i], higherIsBetter: true },
+  { canonical: "Data di uscita / lancio", group: "Informazioni Generali", patterns: [/^(first released|release date|data di pubblicazione|data di uscita|data di lancio|introductory date|anno)$/i] },
   { canonical: "Data di fondazione", group: "Informazioni Generali", patterns: [/^(inception|data di fondazione|data di istituzione|founded)/i] },
   { canonical: "Prezzo di listino (riferimento)", group: "Informazioni Generali", patterns: [/^(introductory price|prezzo|price|msrp)/i], higherIsBetter: false },
   { canonical: "Generazione", group: "Informazioni Generali", patterns: [/^(generation|generazione)$/i] },
@@ -439,80 +439,55 @@ const LABEL_SYNONYMS: Array<{ canonical: string; group: string; patterns: RegExp
   { canonical: "Audio / Suono", group: "Specifiche Tecniche", patterns: [/^(sound|audio|altoparlanti|speakers)$/i] },
 ];
 
-const DATE_LIKE_VALUE =
-  /\b(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|january|february|march|april|june|july|august|september|october|november|december)\b|^\s*\d{4}-\d{2}-\d{2}/i;
-const DATE_LIKE_LABEL = /data di (uscita|pubblicazione|lancio)|release date|introduzione/i;
-
 function countNumericTokens(text: string): number {
-  const matches = text.replace(/\u00a0/g, " ").match(/\d+(?:[.,]\d+)*/g);
-  return matches ? matches.length : 0;
+  return text.match(/\d+(?:[.,]\d+)*/g)?.length ?? 0;
 }
 
 /**
- * Preferisce, per lo stesso parametro, il valore più confrontabile:
- * unità esplicita, una sola misura, testo breve (tipicamente Wikidata).
+ * Tra due celle dello stesso parametro preferisce quella con unità esplicita,
+ * poi quella con meno numeri, poi la più breve.
  */
-function cellPreferenceScore(cell: MatrixCell): number {
-  const value = (cell.value ?? "").trim();
-  if (!value) return -100;
-  let score = 0;
-  if (cell.unit) score += 40;
-  const tokens = countNumericTokens(value);
-  if (tokens === 1) score += 25;
-  else if (tokens === 2) score += 10;
-  else if (tokens > 2) score -= 12 * (tokens - 2);
-  if (!value.includes("·")) score += 6;
-  if (value.length > 140) score -= 15;
-  if (value.length < 4) score -= 5;
-  return score;
+function isPreferredCell(candidate: MatrixCell, current: MatrixCell | undefined): boolean {
+  if (!current) return true;
+  if (Boolean(candidate.unit) !== Boolean(current.unit)) return Boolean(candidate.unit);
+  const candidateTokens = countNumericTokens(candidate.value ?? "");
+  const currentTokens = countNumericTokens(current.value ?? "");
+  if (candidateTokens !== currentTokens) return candidateTokens < currentTokens;
+  return (candidate.value ?? "").length < (current.value ?? "").length;
 }
 
 /**
- * Individua il miglior valore numerico di una riga confrontando solo misure omogenee
- * (stessa dimensione fisica, es. g/kg): evita che "1 kg" perda contro "900 g".
+ * Regola unica per il "Top": la riga ha un vincitore solo se tutti gli oggetti
+ * hanno un valore con un solo numero e la stessa unità di misura (o nessuna unità).
+ * Valori mancanti, multipli o non omogenei non hanno vincitore.
  */
 function pickNumericBest(
   cells: Record<string, MatrixCell>,
   entities: ComparisonEntity[],
   higherIsBetter: boolean
 ): string | null {
-  const measures: Array<{ id: string; value: number; dimension: string }> = [];
+  const measures: Array<{ id: string; value: number }> = [];
+  let dimension: string | null = null;
 
   for (const ent of entities) {
     const cell = cells[ent.id];
-    if (!cell?.value) continue;
-    // Le date non sono numeri confrontabili (il primo numero sarebbe il giorno)
-    if (DATE_LIKE_VALUE.test(cell.value)) continue;
-    // Valori senza unità che elencano più misure/varianti (es. "Pixel 9: 7.0 oz (198 g) · ...")
-    // non hanno un numero rappresentativo affidabile: nessun vincitore dichiarato.
-    if (!cell.unit && countNumericTokens(cell.value) > 2) continue;
-    const numeric = cell.numericValue ?? extractFirstNumber(cell.value);
-    const base = toBaseMeasure(numeric, cell.unit ?? null);
-    if (base) measures.push({ id: ent.id, value: base.value, dimension: base.dimension });
+    if (!cell?.value) return null;
+    if (countNumericTokens(cell.value) !== 1) return null;
+    const base = toBaseMeasure(cell.numericValue, cell.unit ?? null);
+    if (!base) return null;
+    if (dimension !== null && base.dimension !== dimension) return null;
+    dimension = base.dimension;
+    measures.push({ id: ent.id, value: base.value });
   }
 
-  if (measures.length < 2) return null;
-
-  // Usa la dimensione con il maggior numero di valori realmente confrontabili
-  const byDimension = new Map<string, typeof measures>();
-  for (const m of measures) {
-    const list = byDimension.get(m.dimension) ?? [];
-    list.push(m);
-    byDimension.set(m.dimension, list);
-  }
-  const comparable = [...byDimension.values()].sort((a, b) => b.length - a.length)[0];
-  if (!comparable || comparable.length < 2) return null;
-
-  const sorted = [...comparable].sort((x, y) =>
-    higherIsBetter ? y.value - x.value : x.value - y.value
+  const sorted = [...measures].sort((a, b) =>
+    higherIsBetter ? b.value - a.value : a.value - b.value
   );
-  const [best, runnerUp] = sorted;
-  const tolerance = Math.max(Math.abs(best.value), Math.abs(runnerUp.value)) * 0.005;
-  if (Math.abs(best.value - runnerUp.value) <= tolerance) return null;
-  return best.id;
+  if (sorted[0].value === sorted[1].value) return null;
+  return sorted[0].id;
 }
 
-function buildAlignedMatrixRows(entities: ComparisonEntity[]): {
+export function buildAlignedMatrixRows(entities: ComparisonEntity[]): {
   matrixRows: MatrixRow[];
   winCounts: Map<string, number>;
 } {
@@ -558,7 +533,7 @@ function buildAlignedMatrixRows(entities: ComparisonEntity[]): {
         sourceUrl: attr.sourceUrl,
       };
       // Mantiene il valore più confrontabile (unità esplicita, misura singola)
-      if (!existingCell || cellPreferenceScore(candidate) > cellPreferenceScore(existingCell)) {
+      if (isPreferredCell(candidate, existingCell)) {
         bucket.values[ent.id] = candidate;
       }
     }
@@ -594,41 +569,23 @@ function buildAlignedMatrixRows(entities: ComparisonEntity[]): {
   sortedBuckets.forEach((b, idx) => {
     const values: Record<string, MatrixCell> = {};
     const nonNull: string[] = [];
-    const nums: Array<{ id: string; num: number }> = [];
+    let numericCells = 0;
 
     for (const ent of entities) {
       const cell = b.values[ent.id];
       if (cell && cell.value) {
         values[ent.id] = cell;
         nonNull.push(cell.value.toLowerCase());
-        if (typeof cell.numericValue === "number" && Number.isFinite(cell.numericValue)) {
-          nums.push({ id: ent.id, num: cell.numericValue });
-        }
+        if (countNumericTokens(cell.value) === 1) numericCells += 1;
       } else {
         values[ent.id] = { value: null };
       }
     }
 
-    let bestEntityId: string | null = null;
-    if (typeof b.higherIsBetter === "boolean") {
-      bestEntityId = pickNumericBest(values, entities, b.higherIsBetter);
-
-      // Date di uscita/pubblicazione: il confronto è sull'anno, mai sul giorno del mese
-      if (!bestEntityId && DATE_LIKE_LABEL.test(b.label)) {
-        const years = entities
-          .map((e) => {
-            const m = (values[e.id]?.value ?? "").match(/\b(19|20)\d{2}\b/);
-            return m ? { id: e.id, year: Number(m[0]) } : null;
-          })
-          .filter((x): x is { id: string; year: number } => Boolean(x));
-        if (years.length >= 2) {
-          years.sort((x, y) => y.year - x.year);
-          if (years[0].year > years[1].year) {
-            bestEntityId = years[0].id;
-          }
-        }
-      }
-    }
+    const bestEntityId =
+      typeof b.higherIsBetter === "boolean"
+        ? pickNumericBest(values, entities, b.higherIsBetter)
+        : null;
 
     if (bestEntityId) {
       winCounts.set(bestEntityId, (winCounts.get(bestEntityId) ?? 0) + 1);
@@ -641,7 +598,7 @@ function buildAlignedMatrixRows(entities: ComparisonEntity[]): {
       values,
       bestEntityId,
       higherIsBetter: b.higherIsBetter ?? null,
-      isNumeric: nums.length >= 2,
+      isNumeric: numericCells >= 2,
       isDifferent: new Set(nonNull).size > 1 || nonNull.length < entities.length,
     });
   });

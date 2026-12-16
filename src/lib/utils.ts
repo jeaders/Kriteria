@@ -147,7 +147,7 @@ export function extractFirstNumber(text: string): number | null {
   if (!text) return null;
   const cleaned = text.replace(/\u00a0/g, " ").trim();
   // Match standard number formats with optional thousand separators
-  const match = cleaned.match(/-?\d{1,3}(?:[.,\s]\d{3})*(?:[.,]\d+)?|-?\d+(?:[.,]\d+)?/);
+  const match = cleaned.match(/-?\d{1,3}(?:[.,\s]\d{3})+(?:[.,]\d+)?|-?\d+(?:[.,]\d+)?/);
   if (!match) return null;
   let numStr = match[0].replace(/\s+/g, "");
 
